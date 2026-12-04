@@ -1,0 +1,278 @@
+@import "tailwindcss";
+
+/*
+ * Paleta: o chão cinza do estúdio, a tinta das bordas e as cores de tijolo.
+ * As mesmas cores estão em src/components/3d/cores.ts para a cena 3D.
+ */
+@theme {
+  --color-chao: #e6e9ef;
+  --color-chao-2: #d5dbe5;
+  --color-tinta: #151936;
+  --color-tinta-suave: #474e6e;
+  --color-papel: #ffffff;
+  --color-amarelo: #ffc93c;
+  --color-amarelo-claro: #ffedb8;
+  --color-azul: #2f6bff;
+  --color-azul-claro: #dce6ff;
+  --color-vermelho: #f2553d;
+  --color-vermelho-claro: #ffe0d9;
+  --color-verde: #1fa971;
+  --color-verde-claro: #d5f3e5;
+  --color-ceu: #c9ddf7;
+  --color-estudio: #1b1e2e;
+  --color-estudio-2: #24283c;
+  --color-estudio-3: #31364f;
+  --color-sombra-estudio: #0b0d17;
+}
+
+@theme inline {
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+  }
+
+  body {
+    background-color: var(--color-chao);
+    color: var(--color-tinta);
+    font-family: var(--font-sans);
+    font-size: 1.125rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--color-amarelo);
+    color: var(--color-tinta);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-azul);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+}
+
+@layer components {
+  .recipiente {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 75rem;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 48rem) {
+    .recipiente {
+      padding-inline: 2rem;
+    }
+  }
+
+  /* Tipografia: Archivo larga e pesada nos títulos, normal no texto */
+  .titulo-display {
+    font-weight: 850;
+    font-variation-settings: "wdth" 116;
+    letter-spacing: -0.03em;
+    line-height: 0.94;
+    text-wrap: balance;
+  }
+
+  .titulo-secao {
+    font-weight: 800;
+    font-variation-settings: "wdth" 110;
+    letter-spacing: -0.02em;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+
+  .titulo-bloco {
+    font-weight: 750;
+    font-variation-settings: "wdth" 104;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+
+  /* Tijolos: superfícies com borda de tinta e sombra dura */
+  .tijolo {
+    background-color: var(--color-papel);
+    border: 3px solid var(--color-tinta);
+    border-radius: 14px;
+    box-shadow: 6px 6px 0 var(--color-tinta);
+  }
+
+  .tijolo-leve {
+    border: 3px solid var(--color-tinta);
+    border-radius: 10px;
+    box-shadow: 4px 4px 0 var(--color-tinta);
+  }
+
+  /* Botão: um tijolo que afunda quando é pressionado */
+  .botao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.85rem 1.35rem;
+    font-size: 1.0625rem;
+    font-weight: 750;
+    font-variation-settings: "wdth" 106;
+    line-height: 1.2;
+    color: var(--color-tinta);
+    text-decoration: none;
+    background-color: var(--color-amarelo);
+    border: 3px solid var(--color-tinta);
+    border-radius: 10px;
+    box-shadow: 5px 5px 0 var(--color-tinta);
+    cursor: pointer;
+    transition:
+      transform 0.1s ease,
+      box-shadow 0.1s ease;
+  }
+
+  .botao:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 6px 6px 0 var(--color-tinta);
+  }
+
+  .botao:active {
+    transform: translate(5px, 5px);
+    box-shadow: 0 0 0 var(--color-tinta);
+  }
+
+  .botao-claro {
+    background-color: var(--color-papel);
+  }
+
+  .botao-pequeno {
+    padding: 0.55rem 0.95rem;
+    font-size: 0.9375rem;
+    box-shadow: 4px 4px 0 var(--color-tinta);
+  }
+
+  .botao-pequeno:hover {
+    box-shadow: 5px 5px 0 var(--color-tinta);
+  }
+
+  .botao-pequeno:active {
+    transform: translate(4px, 4px);
+    box-shadow: 0 0 0 var(--color-tinta);
+  }
+
+  .botao-mini {
+    padding: 0.5rem 0.8rem;
+    font-size: 0.875rem;
+    white-space: nowrap;
+    box-shadow: 3px 3px 0 var(--color-tinta);
+  }
+
+  .botao-mini:hover {
+    box-shadow: 4px 4px 0 var(--color-tinta);
+  }
+
+  .botao-mini:active {
+    transform: translate(3px, 3px);
+    box-shadow: 0 0 0 var(--color-tinta);
+  }
+
+  .botao:disabled,
+  .botao:disabled:hover,
+  .botao:disabled:active {
+    cursor: not-allowed;
+    opacity: 0.5;
+    transform: none;
+    box-shadow: 3px 3px 0 var(--color-tinta);
+  }
+
+  .link {
+    font-weight: 650;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+
+  .link:hover {
+    text-decoration-color: var(--color-azul);
+  }
+
+  /* Pinos do chão do estúdio */
+  .pinos {
+    background-image: radial-gradient(
+      circle at center,
+      rgb(21 25 54 / 0.08) 0 2.5px,
+      transparent 3px
+    );
+    background-size: 28px 28px;
+  }
+
+  /* Realce do código Luau */
+  .codigo {
+    tab-size: 4;
+  }
+
+  .tk-palavra {
+    color: #ffc93c;
+  }
+
+  .tk-texto {
+    color: #8be3b0;
+  }
+
+  .tk-numero,
+  .tk-literal {
+    color: #ff9e80;
+  }
+
+  .tk-comentario {
+    color: #8c93b8;
+    font-style: italic;
+  }
+
+  .tk-global {
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  .tk-funcao {
+    color: #9cc7ff;
+  }
+
+  .cursor-digitando {
+    display: inline-block;
+    width: 0.55ch;
+    height: 1.1em;
+    margin-left: 1px;
+    vertical-align: -0.18em;
+    background: currentColor;
+    animation: piscar 1s steps(1) infinite;
+  }
+}
+
+@keyframes piscar {
+  50% {
+    opacity: 0;
+  }
+}
+
+details > summary {
+  list-style: none;
+}
+
+details > summary::-webkit-details-marker {
+  display: none;
+}
