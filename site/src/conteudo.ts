@@ -3,16 +3,20 @@
  *
  * Tudo o que aparece na página sai deste arquivo: para mudar um texto, mude aqui.
  * Procure por "TROCAR": são dados provisórios que precisam ser preenchidos antes de publicar.
+ * A grade do curso (módulos e aulas) é a exceção: ela fica em src/curso.
  */
 
+import { curso } from "@/curso";
+
 export const site = {
-  marca: "Jogos com IA", // TROCAR: nome provisório da marca
+  marca: "Kriazu",
   titulo: "Aprenda a fazer jogos no Roblox com IA",
   subtitulo:
     "Você descreve a ideia, a IA ajuda a construir e você entende cada linha. Do primeiro bloco ao jogo publicado e monetizado.",
   descricao:
     "Curso online para criar jogos no Roblox com inteligência artificial: programação em Luau com IA, personagens 3D gerados por IA, publicação e monetização.",
   textoBotao: "Quero me inscrever",
+  textoBotaoCurto: "Inscreva-se", // aparece no cabeçalho do celular, onde falta espaço
   // TROCAR: link do checkout (Mercado Pago, por exemplo).
   // Enquanto ele não existir, os botões levam para a seção de oferta.
   linkInscricao: "#oferta",
@@ -43,90 +47,144 @@ export const garantiasHero = [
   `Garantia de ${oferta.garantiaDias} dias`,
 ];
 
-// TROCAR: grade provisória. Ajuste quando o curso estiver planejado.
-export const modulos = [
+export type CorProjeto = "amarelo" | "azul" | "vermelho" | "verde" | "ceu";
+
+/**
+ * Uma imagem ilustrativa. As de public/imagens/roblox vêm da documentação do Roblox
+ * (licença CC BY 4.0) e precisam do crédito: veja public/imagens/roblox/CREDITOS.md.
+ */
+export type Imagem = {
+  src: string;
+  /** O que a imagem mostra, para quem não enxerga a tela. */
+  alt: string;
+  /** Qual parte da imagem fica à mostra quando ela é cortada (CSS object-position). */
+  posicao?: string;
+};
+
+export type Projeto = {
+  id: "obby" | "corrida" | "faroeste" | "arena" | "dinossauros";
+  nome: string;
+  /** O nome dentro de uma frase, em minúsculas: "um curso com obby, corrida e faroeste". */
+  nomeNaFrase: string;
+  chamada: string;
+  resumo: string;
+  /**
+   * As aulas do módulo deste jogo, tiradas de src/curso.
+   * Também aparecem na apresentação, como "o que você constrói".
+   */
+  aulas: string[];
+  cor: CorProjeto;
+  /**
+   * Vídeo curto do jogo de verdade, gravado no Roblox Studio (por exemplo "/videos/faroeste.mp4").
+   * Com null, a apresentação mostra a imagem ilustrativa no lugar.
+   */
+  video: string | null;
+  /** Imagem ilustrativa do tipo de jogo: ocupa o fundo do slide do jogo na apresentação. */
+  imagem: Imagem;
+  /** Uma segunda imagem, menor, com um detalhe do jogo. */
+  detalhe: Imagem | null;
+  /** A imagem dos cartões pequenos (lista de jogos, capa). Sem ela, vale a imagem principal. */
+  miniatura?: Imagem;
+};
+
+/** Caminho de uma imagem da pasta public/imagens/roblox. */
+export const roblox = (arquivo: string) => `/imagens/roblox/${arquivo}`;
+
+// Os títulos das aulas de cada módulo do curso. Cada lista é criada uma vez só e usada
+// tanto em `modulos` quanto no projeto do jogo, porque a apresentação descobre o projeto
+// de um módulo comparando essas listas por referência (src/components/apresentacao/Slides.tsx).
+const titulosDasAulas = curso.map((modulo) => modulo.aulas.map((aula) => aula.titulo));
+
+/** Os títulos das aulas do módulo de um jogo. */
+function aulasDoProjeto(id: Projeto["id"]): string[] {
+  const i = curso.findIndex((modulo) => modulo.projeto === id);
+  if (i === -1) throw new Error(`O curso não tem um módulo para o projeto "${id}".`);
+  return titulosDasAulas[i];
+}
+
+// TROCAR: confirme os jogos que o curso vai construir. Eles aparecem na grade,
+// na oferta e na apresentação (src/apresentacao.ts).
+// Nada de personagens de outras marcas: o herói da corrida é criado pelo aluno.
+export const projetos: Projeto[] = [
   {
-    titulo: "Primeiros passos no Roblox Studio",
-    aulas: [
-      "Instalar e configurar o Studio",
-      "Conhecer a tela: Explorer, Propriedades e Toolbox",
-      "Peças, cores e materiais",
-      "Seu primeiro mapa publicado",
-    ],
+    id: "obby",
+    nome: "Obby de plataformas",
+    nomeNaFrase: "obby de plataformas",
+    chamada: "Seu primeiro jogo publicado.",
+    resumo: "Plataformas que somem, armadilhas, checkpoints e moedas. O jogo para começar.",
+    aulas: aulasDoProjeto("obby"),
+    cor: "amarelo",
+    video: null,
+    imagem: {
+      src: roblox("obby.jpg"),
+      alt: "Fase de obby com plataformas coloridas, em um mapa de exemplo do Roblox",
+    },
+    detalhe: null,
   },
   {
-    titulo: "A IA como sua dupla de programação",
-    aulas: [
-      "Como pedir código para a IA do jeito certo",
-      "Assistente do Roblox Studio, Claude e ChatGPT",
-      "Ler, testar e corrigir o que a IA escreveu",
-      "Quando não confiar na resposta da IA",
-    ],
+    id: "corrida",
+    nome: "Corrida de velocidade",
+    nomeNaFrase: "corrida de velocidade",
+    chamada: "Um herói veloz que você mesmo cria.",
+    resumo: "Pistas com impulsos e rampas, cronômetro e um ranking de recordes para desafiar os amigos.",
+    aulas: aulasDoProjeto("corrida"),
+    cor: "ceu",
+    video: null,
+    imagem: { src: roblox("corrida.jpg"), alt: "Pista de corrida cortando um deserto de rochas vermelhas" },
+    detalhe: { src: roblox("corrida-turbo.jpg"), alt: "Carro de corrida acelerando com o turbo ligado" },
+    miniatura: { src: roblox("corrida-turbo.jpg"), alt: "Carro de corrida acelerando com o turbo ligado" },
   },
   {
-    titulo: "Luau na prática",
-    aulas: [
-      "Variáveis, funções e eventos",
-      "Placar, moedas e checkpoints",
-      "Portas, armadilhas e plataformas",
-      "Scripts organizados, sem bagunça",
-    ],
+    id: "faroeste",
+    nome: "Cidade do Velho Oeste",
+    nomeNaFrase: "faroeste",
+    chamada: "Saloon, xerife e missões no deserto.",
+    resumo: "Uma cidade de faroeste com personagens que conversam, missões e um cavalo para explorar.",
+    aulas: aulasDoProjeto("faroeste"),
+    cor: "vermelho",
+    video: null,
+    imagem: { src: roblox("faroeste.jpg"), alt: "Deserto ao pôr do sol, com árvores secas no alto das dunas" },
+    detalhe: { src: roblox("faroeste-deserto.jpg"), alt: "Deserto com rochas vermelhas, cactos e uma estrada" },
   },
   {
-    titulo: "Personagens e objetos 3D com IA",
-    aulas: [
-      "Gerar modelos 3D a partir de texto ou imagem",
-      "Limpar e otimizar o modelo",
-      "Rig e animação",
-      "Importar e usar no Studio",
-    ],
+    id: "arena",
+    nome: "Arena de blasters",
+    nomeNaFrase: "arena FPS",
+    chamada: "FPS de laser, time contra time.",
+    resumo: "Blasters de laser no estilo laser tag, rodadas e placar ao vivo. Sem sangue.",
+    aulas: aulasDoProjeto("arena"),
+    cor: "azul",
+    video: null,
+    imagem: { src: roblox("arena.jpg"), alt: "Arena com duas torres e jardins, vista de frente", posicao: "0% 50%" },
+    detalhe: { src: roblox("arena-laser.jpg"), alt: "Personagem disparando um blaster de laser" },
+    miniatura: { src: roblox("arena-laser.jpg"), alt: "Personagem disparando um blaster de laser" },
   },
   {
-    titulo: "Projeto completo: seu primeiro obby",
-    aulas: [
-      "Planejar as fases",
-      "Construir com ajuda da IA",
-      "Testar com amigos",
-      "Publicar",
-    ],
-  },
-  {
-    titulo: "Interface e experiência do jogador",
-    aulas: [
-      "Telas, botões e menus",
-      "Loja dentro do jogo",
-      "Jogo que funciona bem no celular",
-      "Os primeiros minutos que prendem o jogador",
-    ],
-  },
-  {
-    titulo: "Progresso salvo e motivos para voltar",
-    aulas: [
-      "DataStores sem perder dados",
-      "Recompensas diárias",
-      "Rankings",
-      "Eventos e atualizações",
-    ],
-  },
-  {
-    titulo: "Monetização",
-    aulas: [
-      "Game Passes",
-      "Developer Products",
-      "Como o DevEx transforma Robux em dinheiro",
-      "Preço justo para um público jovem",
-    ],
-  },
-  {
-    titulo: "Publicar, divulgar e crescer",
-    aulas: [
-      "Ícone, thumbnail e descrição",
-      "Anúncios dentro do Roblox",
-      "Ler as métricas do jogo",
-      "Plano de atualizações",
-    ],
+    id: "dinossauros",
+    nome: "Ilha dos dinossauros",
+    nomeNaFrase: "ilha dos dinossauros",
+    chamada: "Uma ilha cheia de dinossauros feitos com IA.",
+    resumo: "Dinossauros 3D gerados com IA que andam pela ilha, ovos para chocar e uma coleção salva.",
+    aulas: aulasDoProjeto("dinossauros"),
+    cor: "verde",
+    video: null,
+    imagem: { src: roblox("dinossauros.jpg"), alt: "Ilha com um vulcão fumegante e um navio na praia" },
+    detalhe: {
+      src: roblox("dinossauro-3d.jpg"),
+      alt: "Modelo 3D de um réptil verde de olhos amarelos",
+      posicao: "50% 22%",
+    },
   },
 ];
+
+/** "obby, corrida e faroeste" */
+export const listaDeProjetos = new Intl.ListFormat("pt-BR", { type: "conjunction" }).format(
+  projetos.map((p) => p.nomeNaFrase),
+);
+
+// A grade do curso, na ordem. Para mudar o título de um módulo ou de uma aula,
+// mude em src/curso/modulos: o site e a plataforma do aluno leem de lá.
+export const modulos = curso.map((modulo, i) => ({ titulo: modulo.titulo, aulas: titulosDasAulas[i] }));
 
 export const resumo = [
   {
@@ -139,7 +197,7 @@ export const resumo = [
   },
   {
     titulo: "O que você leva",
-    texto: `${modulos.length} módulos, um projeto completo e modelos de código prontos para adaptar.`,
+    texto: `${modulos.length} módulos, ${projetos.length} jogos construídos do zero e modelos de código prontos para adaptar.`,
   },
   {
     titulo: "Investimento",
@@ -314,16 +372,19 @@ export const passos3D = [
 ];
 
 export const paraQuem = {
+  tituloSim: "É para você se",
   sim: [
     "Você joga Roblox e quer criar em vez de só jogar.",
     "Você nunca programou e quer começar com a ajuda da IA.",
     "Você já mexe no Studio e quer construir mais rápido.",
     "Você quer transformar um jogo em renda, com método e paciência.",
   ],
-  nao: [
-    "Você procura dinheiro rápido e garantido.",
-    "Você espera que a IA faça tudo sozinha.",
-    "Você não tem um computador para usar o Roblox Studio.",
+  // As expectativas honestas do curso, ditas de forma positiva (sem "não é para você").
+  tituloCombinado: "Combinado antes de começar",
+  combinado: [
+    "Ganhar dinheiro com jogo leva tempo e método. O curso mostra o caminho, sem promessa de ganho rápido.",
+    "A IA é a sua dupla de criação. Quem decide, testa e entende o jogo é você.",
+    "Você vai precisar de um computador com Windows ou Mac: o Roblox Studio não roda no celular.",
   ],
 };
 
@@ -336,7 +397,7 @@ export const professor = {
 
 export const itensOferta = [
   `Acesso aos ${modulos.length} módulos do curso`,
-  "Projeto completo de um obby, do zero à publicação",
+  `${projetos.length} jogos construídos do zero: ${listaDeProjetos}`,
   "Biblioteca de pedidos prontos para usar com a IA",
   "Modelos de código em Luau comentados em português",
   "Guia para criar e importar personagens 3D feitos com IA",
@@ -346,7 +407,7 @@ export const itensOferta = [
 export const pais = {
   titulo: "Vai pedir para seus pais? A gente ajuda.",
   texto:
-    "Se quem paga é seu pai, sua mãe ou outro responsável, mande para ele a mensagem ao lado. Ela explica o que você vai aprender e como funciona a compra.",
+    "Se quem paga é seu pai, sua mãe ou outro responsável, envie a mensagem pronta. Ela explica o que você vai aprender e como funciona a compra.",
   fatos: [
     {
       titulo: "O que se aprende",
@@ -358,7 +419,7 @@ export const pais = {
     },
     {
       titulo: "Quem faz a compra",
-      texto: `Um adulto, com ${oferta.formasDePagamento.toLowerCase()}.`,
+      texto: `Um adulto, com ${oferta.formasDePagamento}.`,
     },
     {
       titulo: "Se não gostar",

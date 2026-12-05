@@ -1,8 +1,8 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { Outlines } from "@react-three/drei";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { Contorno } from "./Contorno";
+import { useLayoutEffect, useRef } from "react";
 import * as THREE from "three";
 import { CORES } from "./cores";
 import { Personagem } from "./Personagem";
@@ -53,7 +53,7 @@ const FIM_CONSTRUCAO = ORDEM_BANDEIRA * INTERVALO + QUEDA + POUSO + 0.35;
 const ESPERA = 0.8;
 const PULO = 0.6;
 const PAUSA = 0.4;
-const ARCO = 0.9;
+const ARCO = 1.0;
 const SALTOS = ULTIMA;
 const FIM_SALTOS = ESPERA + SALTOS * (PULO + PAUSA);
 const FESTA = 1.7;
@@ -101,13 +101,14 @@ function aplicarQueda(peca: THREE.Object3D | null, bloco: Bloco, tc: number, ord
 }
 
 const DIRECAO_CAMERA = new THREE.Vector3(0.5, 0.42, 0.76).normalize();
-const ALVO_CAMERA = new THREE.Vector3(0.2, 1.75, 0);
+const ALVO_CAMERA = new THREE.Vector3(0.5, 3.4, 0);
 const posicaoDesejada = new THREE.Vector3();
 
 function Camera({ instantaneo }: { instantaneo: boolean }) {
   useFrame((state) => {
     const aspecto = state.size.width / state.size.height;
-    const distancia = aspecto < 0.9 ? 22 : aspecto < 1.5 ? 17.5 : 14.5;
+    // Afasta a câmera até o obby inteiro (cerca de 12,5 unidades de largura) caber na tela.
+    const distancia = Math.max(17, 12.5 / (0.4987 * aspecto));
     posicaoDesejada.copy(DIRECAO_CAMERA).multiplyScalar(distancia).add(ALVO_CAMERA);
     posicaoDesejada.x += state.pointer.x * 0.8;
     posicaoDesejada.y += state.pointer.y * 0.45;
@@ -170,7 +171,7 @@ function Baseplate() {
       <mesh position={[0, -0.2, 0]} receiveShadow>
         <boxGeometry args={[PINOS_X, 0.4, PINOS_Z]} />
         <meshToonMaterial color={CORES.chaoCena} />
-        <Outlines screenspace thickness={2.5} color={CORES.tinta} />
+        <Contorno espessura={3} />
       </mesh>
       <instancedMesh
         ref={pinos}
@@ -200,28 +201,27 @@ export function CenaObby({
   const plataformas = useRef<(THREE.Mesh | null)[]>([]);
   const torre = useRef<THREE.Mesh>(null);
   const bandeira = useRef<THREE.Group>(null);
-  const pano = useRef<THREE.Mesh>(null);
+  const pano = useRef<THREE.Group>(null);
   const materialPano = useRef<THREE.MeshToonMaterial>(null);
   const avatar = useRef<THREE.Group>(null);
   const estadoAvatar = useRef<EstadoPersonagem>({ noAr: 0, comemorando: 0 });
-  const inicio = useRef<number | null>(null);
-  const avisou = useRef(false);
-  const aoConstruirAtual = useRef(aoConstruir);
-
-  useEffect(() => {
-    aoConstruirAtual.current = aoConstruir;
-  }, [aoConstruir]);
-
-  // Cada fase conta o próprio tempo a partir de zero.
-  useEffect(() => {
-    inicio.current = null;
-    avisou.current = false;
-  }, [fase]);
+  // Cada fase conta o próprio tempo a partir de zero. A troca é percebida no
+  // próprio quadro, para nenhum quadro usar o relógio da fase anterior.
+  const relogio = useRef<{ fase: Fase | null; inicio: number; avisou: boolean }>({
+    fase: null,
+    inicio: 0,
+    avisou: false,
+  });
 
   useFrame((state) => {
     const agora = state.clock.elapsedTime;
-    if (inicio.current === null) inicio.current = agora;
-    const t = agora - inicio.current;
+    const r = relogio.current;
+    if (r.fase !== fase) {
+      r.fase = fase;
+      r.inicio = agora;
+      r.avisou = false;
+    }
+    const t = agora - r.inicio;
 
     const pronto = fase === "jogando" || fase === "estatico";
     const tc = pronto ? Infinity : fase === "construindo" ? t : -1;
@@ -240,9 +240,9 @@ export function CenaObby({
     }
     if (pano.current && !instantaneo) pano.current.rotation.y = Math.sin(agora * 3) * 0.15;
 
-    if (fase === "construindo" && t > FIM_CONSTRUCAO && !avisou.current) {
-      avisou.current = true;
-      aoConstruirAtual.current();
+    if (fase === "construindo" && t > FIM_CONSTRUCAO && !r.avisou) {
+      r.avisou = true;
+      aoConstruir();
     }
 
     // Personagem e plataformas que somem.
@@ -349,14 +349,14 @@ export function CenaObby({
         >
           <boxGeometry args={bloco.tam} />
           <meshToonMaterial color={bloco.cor} />
-          <Outlines screenspace thickness={2.5} color={CORES.tinta} />
+          <Contorno espessura={3} />
         </mesh>
       ))}
 
       <mesh ref={torre} position={TORRE.pos} visible={false} castShadow receiveShadow>
         <boxGeometry args={TORRE.tam} />
         <meshToonMaterial color={TORRE.cor} />
-        <Outlines screenspace thickness={2.5} color={CORES.tinta} />
+        <Contorno espessura={3} />
       </mesh>
 
       <group ref={bandeira} position={POS_BANDEIRA} visible={false}>
@@ -364,15 +364,18 @@ export function CenaObby({
           <cylinderGeometry args={[0.045, 0.045, 1.4, 12]} />
           <meshToonMaterial color={CORES.tinta} />
         </mesh>
-        <mesh ref={pano} position={[0.32, 1.2, 0]} castShadow>
-          <boxGeometry args={[0.6, 0.36, 0.05]} />
-          <meshToonMaterial ref={materialPano} color={CORES.bandeiraInativa} />
-          <Outlines screenspace thickness={2} color={CORES.tinta} />
-        </mesh>
+        {/* o pano gira em volta do mastro, não do próprio centro */}
+        <group ref={pano} position={[0, 1.2, 0]}>
+          <mesh position={[0.32, 0, 0]} castShadow>
+            <boxGeometry args={[0.6, 0.36, 0.05]} />
+            <meshToonMaterial ref={materialPano} color={CORES.bandeiraInativa} />
+            <Contorno />
+          </mesh>
+        </group>
       </group>
 
       <group ref={avatar} visible={false}>
-        <Personagem altura={0.95} estado={estadoAvatar} />
+        <Personagem altura={1.2} estado={estadoAvatar} />
       </group>
     </>
   );

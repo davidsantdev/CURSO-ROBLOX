@@ -220,6 +220,15 @@
     background-size: 28px 28px;
   }
 
+  .pinos-claros {
+    background-image: radial-gradient(
+      circle at center,
+      rgb(255 255 255 / 0.14) 0 2.5px,
+      transparent 3px
+    );
+    background-size: 28px 28px;
+  }
+
   /* Realce do código Luau */
   .codigo {
     tab-size: 4;
@@ -252,6 +261,44 @@
     color: #9cc7ff;
   }
 
+  /*
+   * Apresentação (/apresentacao): as medidas usam cqw, a largura do slide.
+   * Assim o slide inteiro cresce e encolhe junto, de um notebook a um telão.
+   */
+  .ap-tijolo {
+    border: 0.17cqw solid var(--color-tinta);
+    border-radius: 0.9cqw;
+    box-shadow: 0.38cqw 0.38cqw 0 var(--color-tinta);
+  }
+
+  .ap-tijolo-leve {
+    border: 0.15cqw solid var(--color-tinta);
+    border-radius: 0.6cqw;
+    box-shadow: 0.24cqw 0.24cqw 0 var(--color-tinta);
+  }
+
+  .ap-pinos {
+    background-image: radial-gradient(
+      circle at center,
+      rgb(21 25 54 / 0.08) 0 0.15cqw,
+      transparent 0.18cqw
+    );
+    background-size: 1.75cqw 1.75cqw;
+  }
+
+  .ap-pinos-claros {
+    background-image: radial-gradient(
+      circle at center,
+      rgb(255 255 255 / 0.14) 0 0.15cqw,
+      transparent 0.18cqw
+    );
+    background-size: 1.75cqw 1.75cqw;
+  }
+
+  .ap-entrar {
+    animation: ap-entrar 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
   .cursor-digitando {
     display: inline-block;
     width: 0.55ch;
@@ -269,10 +316,36 @@
   }
 }
 
+@keyframes ap-entrar {
+  from {
+    opacity: 0;
+    transform: translateY(1.2cqw);
+  }
+}
+
 details > summary {
   list-style: none;
 }
 
+/* O sinal de mais gira e vira um X quando o details abre (só o sinal, não o tijolo) */
+.icone-mais-traco {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.15s ease;
+}
+
+details[open] > summary .icone-mais-traco {
+  transform: rotate(45deg);
+}
+
 details > summary::-webkit-details-marker {
   display: none;
+}
+
+/* ===== Plataforma ===== */
+/* Área do aluno (/painel). Os componentes ficam em src/components/plataforma. */
+
+@theme {
+  /* O céu já é claro; este é o tom de fundo de cartão, como os outros "-claro". */
+  --color-ceu-claro: #e4eefb;
 }

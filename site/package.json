@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "criar-admin": "node scripts/criar-admin.ts",
+    "semear-demo": "node scripts/semear-demo.ts"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Site do curso "Aprenda a fazer jogos no Roblox com IA"
 
-## Getting Started
+Página de vendas do curso, feita com Next.js, Tailwind CSS e cenas 3D com Three.js.
 
-First, run the development server:
+## Como ver o site no seu computador
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. Abra um terminal nesta pasta (`site`).
+2. Na primeira vez, instale as dependências: `npm install`
+3. Rode `npm run dev`
+4. Abra http://localhost:3000 no navegador.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Onde mudar os textos
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Todos os textos, preços e links ficam em um só arquivo: `src/conteudo.ts`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Procure a palavra **TROCAR** nesse arquivo. Ela marca o que ainda é provisório:
 
-## Learn More
+- nome da marca;
+- link do checkout (por enquanto os botões levam para a seção de oferta);
+- e-mail de contato, CNPJ, links dos termos de uso e da política de privacidade;
+- preço e parcelamento;
+- os jogos do curso (`projetos`) e a grade de módulos e aulas;
+- nome, foto e apresentação do professor;
+- tempo de acesso ao curso e política para menores de idade.
 
-To learn more about Next.js, take a look at the following resources:
+## Personagens 3D da Tripo
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+O site já está pronto para receber modelos 3D. Enquanto não existe um modelo, aparece um robô de demonstração feito de blocos.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+O passo a passo está em `public/modelos/LEIA-ME.md`.
 
-## Deploy on Vercel
+## Apresentação do curso
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Em http://localhost:3000/apresentacao fica a apresentação em slides que mostra os 5 jogos do curso. Os textos e a fala sugerida de cada slide estão em `src/apresentacao.ts`. Como apresentar, gravar e o que trocar: `../aulas-gratuitas/00-plano-da-apresentacao.md`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Onde fica cada parte
+
+- `src/app/page.tsx`: a ordem das seções da página.
+- `src/components/secoes/`: uma seção por arquivo (Hero, Resumo, Como funciona, Demonstração da IA, Personagens 3D, Módulos, Para quem é, Professor, Oferta, Para os pais, Dúvidas, Chamada final, Rodapé).
+- `src/components/3d/`: as cenas 3D (o obby do topo, a vitrine do personagem e as maquetes dos jogos em `kits.ts`).
+- `src/components/apresentacao/`: os slides e a navegação da apresentação.
+- `src/app/globals.css`: cores, fontes e o estilo dos "tijolos" e botões.
+
+## Antes de publicar
+
+- Preencha tudo que está marcado com TROCAR.
+- Escreva os termos de uso e a política de privacidade (o público inclui menores de idade, então a LGPD exige cuidado extra).
+- Confirme que o seu plano da Tripo permite uso comercial dos modelos.
