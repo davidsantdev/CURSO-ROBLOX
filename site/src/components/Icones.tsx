@@ -9,11 +9,12 @@ export function IconeCheck({ className }: Props) {
   );
 }
 
-export function IconeX({ className }: Props) {
+/** Seta dentro de um tijolo amarelo: um combinado, um próximo passo. */
+export function IconeSeta({ className }: Props) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
-      <rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="var(--color-vermelho)" stroke="var(--color-tinta)" strokeWidth="3" />
-      <path d="M8.3 8.3l7.4 7.4M15.7 8.3l-7.4 7.4" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
+      <rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="var(--color-amarelo)" stroke="var(--color-tinta)" strokeWidth="3" />
+      <path d="M7 12h9.5M12.5 8l4 4-4 4" fill="none" stroke="var(--color-tinta)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

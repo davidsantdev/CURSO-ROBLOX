@@ -49,8 +49,8 @@ export function Oferta() {
           <div>
             <h3 className="titulo-bloco text-2xl">Garantia de {oferta.garantiaDias} dias</h3>
             <p className="mt-2 max-w-[48rem] text-tinta-suave">
-              Entre, assista às aulas e teste com calma. Se achar que o curso não é para você, peça o
-              reembolso pelo e-mail em até {oferta.garantiaDias} dias e devolvemos 100% do valor.
+              Entre, assista às aulas e teste com calma. Se mudar de ideia, é só pedir o reembolso
+              pelo e-mail em até {oferta.garantiaDias} dias e devolvemos 100% do valor.
             </p>
           </div>
         </div>

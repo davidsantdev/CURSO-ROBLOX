@@ -100,7 +100,7 @@ Mas eu vou ser honesto com você: isso leva trabalho, tempo e um jogo que as pes
 
 Então, para quem é este curso? Para quem joga Roblox e quer criar, em vez de só jogar. Para quem nunca programou e quer começar com a ajuda da IA. E para quem já mexe no Studio e quer construir mais rápido.
 
-E não é para quem procura dinheiro rápido, nem para quem espera que a IA faça tudo sozinha. Ah, e você vai precisar de um computador: o Roblox Studio não roda no celular.
+E um combinado antes de começar: ganhar dinheiro com jogo leva tempo e método, e a IA é a sua dupla de criação, mas quem cria o jogo é você. Ah, e você vai precisar de um computador: o Roblox Studio não roda no celular.
 
 
 
@@ -114,7 +114,7 @@ Para entrar no curso, é assim. Você tem acesso aos doze módulos, aos cinco jo
 
 O valor é quatrocentos e noventa e sete reais, ou em até doze vezes no cartão. Dá para pagar no Pix, no cartão ou no boleto.
 
-E você tem sete dias de garantia: entrou, assistiu, achou que não é para você, pede o reembolso e recebe cem por cento do valor de volta. O link está aqui na tela e na descrição do vídeo.
+E você tem sete dias de garantia: entrou, assistiu e mudou de ideia? Pede o reembolso e recebe cem por cento do valor de volta. O link está aqui na tela e na descrição do vídeo.
 
 
 

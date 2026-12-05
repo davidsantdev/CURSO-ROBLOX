@@ -1,4 +1,4 @@
-import { IconeCheck, IconeX } from "@/components/Icones";
+import { IconeCheck, IconeSeta } from "@/components/Icones";
 import { paraQuem } from "@/conteudo";
 
 export function ParaQuem() {
@@ -11,7 +11,7 @@ export function ParaQuem() {
 
         <div className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-8">
           <div className="tijolo bg-verde-claro p-7 sm:p-9">
-            <h3 className="titulo-bloco text-2xl">É para você se</h3>
+            <h3 className="titulo-bloco text-2xl">{paraQuem.tituloSim}</h3>
             <ul className="mt-6 space-y-4">
               {paraQuem.sim.map((item) => (
                 <li key={item} className="flex gap-3.5 text-lg">
@@ -22,12 +22,12 @@ export function ParaQuem() {
             </ul>
           </div>
 
-          <div className="rounded-[14px] border-3 border-dashed border-tinta p-7 sm:p-9">
-            <h3 className="titulo-bloco text-2xl">Não é para você se</h3>
+          <div className="tijolo bg-amarelo-claro p-7 sm:p-9">
+            <h3 className="titulo-bloco text-2xl">{paraQuem.tituloCombinado}</h3>
             <ul className="mt-6 space-y-4">
-              {paraQuem.nao.map((item) => (
+              {paraQuem.combinado.map((item) => (
                 <li key={item} className="flex gap-3.5 text-lg">
-                  <IconeX className="mt-0.5 size-6 shrink-0" />
+                  <IconeSeta className="mt-0.5 size-6 shrink-0" />
                   {item}
                 </li>
               ))}

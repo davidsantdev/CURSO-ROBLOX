@@ -3,7 +3,7 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { configApresentacao, type Slide } from "@/apresentacao";
-import { IconeCheck, IconeX } from "@/components/Icones";
+import { IconeCheck, IconeSeta } from "@/components/Icones";
 import {
   demos,
   itensOferta,
@@ -470,8 +470,8 @@ function Dinheiro({ slide }: { slide: Extract<Slide, { tipo: "dinheiro" }> }) {
 
 function ParaQuem({ slide }: { slide: Extract<Slide, { tipo: "paraQuem" }> }) {
   const colunas = [
-    { titulo: "É para você se", itens: paraQuem.sim, Icone: IconeCheck },
-    { titulo: "Não é para você se", itens: paraQuem.nao, Icone: IconeX },
+    { titulo: paraQuem.tituloSim, itens: paraQuem.sim, Icone: IconeCheck },
+    { titulo: paraQuem.tituloCombinado, itens: paraQuem.combinado, Icone: IconeSeta },
   ];
   return (
     <div className={`ap-pinos bg-chao ${CENTRO}`}>
