@@ -48,14 +48,26 @@ export default function PalcoHero() {
   const status =
     fase === "construindo" ? "Construindo o mapa" : fase === "jogando" ? "Testando o jogo" : null;
 
+  const botaoGerar = (classe: string) =>
+    reduzido ? null : (
+      <button
+        type="button"
+        className={`botao botao-mini ${classe}`}
+        disabled={!podeGerar}
+        onClick={() => setFase("construindo")}
+      >
+        {podeGerar ? "Gerar de novo" : "Gerar"}
+      </button>
+    );
+
   return (
     <div ref={caixa} className="absolute inset-0">
       <Canvas
         flat
-        shadows
+        shadows="percentage"
         dpr={[1, 2]}
         frameloop={reduzido ? "demand" : visivel ? "always" : "never"}
-        camera={{ position: [7.4, 7.8, 11], fov: 28 }}
+        camera={{ position: [13, 13.9, 19], fov: 28 }}
         gl={{ antialias: true, alpha: true }}
         role="img"
         aria-label="Animação: a IA constrói um obby com plataformas coloridas e um robô pula de plataforma em plataforma até a bandeira de chegada."
@@ -77,18 +89,12 @@ export default function PalcoHero() {
               {digitando && <span className="cursor-digitando" aria-hidden="true" />}
             </p>
           </div>
-          {!reduzido && (
-            <button
-              type="button"
-              className="botao botao-mini"
-              disabled={!podeGerar}
-              onClick={() => setFase("construindo")}
-            >
-              {podeGerar ? "Gerar de novo" : "Gerar"}
-            </button>
-          )}
+          {botaoGerar("hidden sm:inline-flex")}
         </div>
       </div>
+
+      {/* No celular, o botão fica no canto de baixo para o pedido ter a largura toda. */}
+      <div className="absolute right-3 bottom-3 sm:hidden">{botaoGerar("")}</div>
 
       {status && (
         <p

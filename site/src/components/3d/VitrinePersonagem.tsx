@@ -1,7 +1,7 @@
 "use client";
 
 import { Canvas, invalidate, useFrame } from "@react-three/fiber";
-import { Outlines } from "@react-three/drei";
+import { Contorno } from "./Contorno";
 import {
   useLayoutEffect,
   useRef,
@@ -19,11 +19,11 @@ import { useVisivel } from "./useVisivel";
 type Giro = { alvo: number; arrastando: boolean; ultimoX: number };
 
 function Giratorio({
-  giro,
+  giroRef,
   automatico,
   children,
 }: {
-  giro: RefObject<Giro>;
+  giroRef: RefObject<Giro>;
   automatico: boolean;
   children: ReactNode;
 }) {
@@ -32,8 +32,8 @@ function Giratorio({
   useFrame((_, delta) => {
     const g = grupo.current;
     if (!g) return;
-    if (automatico && !giro.current.arrastando) giro.current.alvo += delta * 0.45;
-    g.rotation.y += (giro.current.alvo - g.rotation.y) * (automatico ? 0.12 : 1);
+    if (automatico && !giroRef.current.arrastando) giroRef.current.alvo += delta * 0.45;
+    g.rotation.y += (giroRef.current.alvo - g.rotation.y) * (automatico ? 0.12 : 1);
   });
 
   return <group ref={grupo}>{children}</group>;
@@ -70,7 +70,7 @@ function Pedestal() {
     <mesh position={[0, -0.2, 0]} receiveShadow>
       <cylinderGeometry args={[1.05, 1.15, 0.4, 6]} />
       <meshToonMaterial color={CORES.papel} />
-      <Outlines screenspace thickness={2.5} color={CORES.tinta} />
+      <Contorno espessura={3} />
     </mesh>
   );
 }
@@ -123,15 +123,15 @@ export default function VitrinePersonagem() {
     >
       <Canvas
         flat
-        shadows
+        shadows="percentage"
         dpr={[1, 2]}
         frameloop={reduzido ? "demand" : visivel ? "always" : "never"}
-        camera={{ position: [0, 1.5, 5.2], fov: 30 }}
-        onCreated={({ camera }) => camera.lookAt(0, 0.92, 0)}
+        camera={{ position: [0, 1.9, 7.2], fov: 30 }}
+        onCreated={({ camera }) => camera.lookAt(0, 0.75, 0)}
         gl={{ antialias: true, alpha: true }}
       >
         <Luzes />
-        <Giratorio giro={giro} automatico={!reduzido}>
+        <Giratorio giroRef={giro} automatico={!reduzido}>
           <Pedestal />
           <Personagem altura={1.75} />
         </Giratorio>
