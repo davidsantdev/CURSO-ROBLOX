@@ -1,5 +1,5 @@
 // Ponto único para liberar e controlar o acesso ao curso.
-// Quem usa: o painel do admin, o script criar-admin e, no futuro, o webhook do Mercado Pago.
+// Quem usa: o painel do admin, o script criar-admin e os avisos de pagamento da Cakto (pedidos.ts).
 //
 // Em Server Component, chame `await io()` (de next/cache) antes destas funções:
 // elas leem o banco (síncrono) e a hora, e o Next precisa saber que isso é por pedido.
@@ -14,7 +14,7 @@ const EMAIL_MAXIMO = 254;
 const FORMATO_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const ERRO_CONVITE =
-  "Este link de acesso não funciona mais: ele venceu ou já foi usado. Peça um link novo para a equipe Kriazu.";
+  "Este link de acesso não funciona mais: ele venceu ou já foi usado. Peça um link novo em “Esqueci minha senha”, na tela de entrada.";
 
 const BOAS_VINDAS = {
   titulo: "Boas-vindas ao Kriazu!",
@@ -48,12 +48,23 @@ export function limparNome(nome: string): string {
   return limpo;
 }
 
-// Gera um convite e apaga os anteriores do aluno: só o link mais novo funciona,
-// então um link antigo que vazou para de valer.
-function criarConvite(alunoId: number, agora: Date): string {
+/** Caminho da página do convite (sem o endereço do site). */
+export function caminhoDoConvite(token: string): string {
+  return `/convite/${token}`;
+}
+
+/**
+ * Gera um convite e devolve o token. Com `substituir`, apaga os anteriores do aluno: só o
+ * link mais novo funciona, então um link antigo que vazou para de valer (é o que o admin usa).
+ * Sem `substituir`, o link novo convive com os outros até um deles ser usado: assim um e-mail
+ * repetido não estraga o link do e-mail anterior. Usar qualquer um apaga todos (aceitarConvite).
+ */
+function criarConvite(alunoId: number, agora: Date, substituir: boolean): string {
   const token = novoToken();
   const db = banco();
-  db.prepare("DELETE FROM convites WHERE aluno_id = ?").run(alunoId);
+  if (substituir) db.prepare("DELETE FROM convites WHERE aluno_id = ?").run(alunoId);
+  // Faxina: convites vencidos não servem para nada.
+  db.prepare("DELETE FROM convites WHERE aluno_id = ? AND expira_em <= ?").run(alunoId, agoraIso(agora));
   db.prepare(
     "INSERT INTO convites (token_hash, aluno_id, criado_em, expira_em) VALUES (?, ?, ?, ?)",
   ).run(
@@ -62,7 +73,11 @@ function criarConvite(alunoId: number, agora: Date): string {
     agoraIso(agora),
     agoraIso(new Date(agora.getTime() + VALIDADE_CONVITE_DIAS * DIA_MS)),
   );
-  return `${urlDoSite()}/convite/${token}`;
+  return token;
+}
+
+function linkDoConvite(token: string): string {
+  return `${urlDoSite()}${caminhoDoConvite(token)}`;
 }
 
 function buscarAluno(alunoId: number): { acesso_revogado_em: string | null } {
@@ -79,53 +94,69 @@ function buscarAluno(alunoId: number): { acesso_revogado_em: string | null } {
  *
  * Quem já existe não perde nada: o nome e o progresso ficam como estão (uma
  * compra nova pode vir com o nome do adulto que pagou), e um admin nunca vira aluno.
- *
- * Webhook do Mercado Pago (futuro), numa Route Handler como src/app/api/mercado-pago/route.ts:
- * 1. conferir a assinatura do aviso (cabeçalho x-signature, com o segredo do painel do Mercado Pago);
- * 2. buscar o pagamento na API do Mercado Pago e só seguir se o status for "approved";
- * 3. guardar o id do pagamento, para o mesmo aviso não ser processado duas vezes;
- * 4. chamar liberarAcesso({ email: pagamento.payer.email, nome: <nome do aluno informado no checkout> });
- * 5. mandar o `link` por e-mail para quem comprou.
  */
 export function liberarAcesso(dados: {
   email: string;
   nome: string;
   papel?: "aluno" | "admin";
 }): { alunoId: number; link: string; novo: boolean } {
+  const agora = new Date();
+  const conferidos = conferirDados(dados);
+  return transacao(() => {
+    const { alunoId, novo } = garantirAluno(conferidos, agora);
+    return { alunoId, link: linkDoConvite(criarConvite(alunoId, agora, true)), novo };
+  });
+}
+
+/**
+ * Igual a liberarAcesso, sem gerar link: é o que a compra pela Cakto usa. O link vai por
+ * e-mail (gerado na hora do envio) ou sai da página de obrigado.
+ */
+export function liberarAcessoSemLink(dados: { email: string; nome: string }): { alunoId: number; novo: boolean } {
+  const agora = new Date();
+  const conferidos = conferirDados(dados);
+  return transacao(() => garantirAluno(conferidos, agora));
+}
+
+function conferirDados(dados: { email: string; nome: string; papel?: "aluno" | "admin" }) {
   const email = normalizarEmail(dados.email);
   validarEmail(email);
   const nome = limparNome(dados.nome);
   const papel = dados.papel ?? "aluno";
   if (papel !== "aluno" && papel !== "admin") throw new Error("Papel inválido.");
-  const agora = new Date();
+  return { email, nome, papel };
+}
 
-  return transacao(() => {
-    const db = banco();
-    const existente = db.prepare("SELECT id FROM alunos WHERE email = ?").get(email) as
-      | { id: number }
-      | undefined;
+// Cria o aluno ou reativa quem já existe. Precisa rodar dentro de uma transação.
+function garantirAluno(
+  dados: { email: string; nome: string; papel: "aluno" | "admin" },
+  agora: Date,
+): { alunoId: number; novo: boolean } {
+  const db = banco();
+  const existente = db.prepare("SELECT id FROM alunos WHERE email = ?").get(dados.email) as
+    | { id: number }
+    | undefined;
 
-    if (existente) {
-      db.prepare(
-        `UPDATE alunos
-         SET acesso_revogado_em = NULL,
-             papel = CASE WHEN ? = 'admin' THEN 'admin' ELSE papel END
-         WHERE id = ?`,
-      ).run(papel, existente.id);
-      return { alunoId: existente.id, link: criarConvite(existente.id, agora), novo: false };
-    }
-
-    const { lastInsertRowid } = db
-      .prepare("INSERT INTO alunos (email, nome, papel, criado_em) VALUES (?, ?, ?, ?)")
-      .run(email, nome, papel, agoraIso(agora));
-    const alunoId = Number(lastInsertRowid);
-    // INSERT direto (e não pelo módulo de notificações) para o núcleo não depender dele.
+  if (existente) {
     db.prepare(
-      `INSERT INTO notificacoes (aluno_id, tipo, titulo, texto, link, criada_em)
-       VALUES (?, 'aviso', ?, ?, ?, ?)`,
-    ).run(alunoId, BOAS_VINDAS.titulo, BOAS_VINDAS.texto, BOAS_VINDAS.link, agoraIso(agora));
-    return { alunoId, link: criarConvite(alunoId, agora), novo: true };
-  });
+      `UPDATE alunos
+       SET acesso_revogado_em = NULL,
+           papel = CASE WHEN ? = 'admin' THEN 'admin' ELSE papel END
+       WHERE id = ?`,
+    ).run(dados.papel, existente.id);
+    return { alunoId: existente.id, novo: false };
+  }
+
+  const { lastInsertRowid } = db
+    .prepare("INSERT INTO alunos (email, nome, papel, criado_em) VALUES (?, ?, ?, ?)")
+    .run(dados.email, dados.nome, dados.papel, agoraIso(agora));
+  const alunoId = Number(lastInsertRowid);
+  // INSERT direto (e não pelo módulo de notificações) para o núcleo não depender dele.
+  db.prepare(
+    `INSERT INTO notificacoes (aluno_id, tipo, titulo, texto, link, criada_em)
+     VALUES (?, 'aviso', ?, ?, ?, ?)`,
+  ).run(alunoId, BOAS_VINDAS.titulo, BOAS_VINDAS.texto, BOAS_VINDAS.link, agoraIso(agora));
+  return { alunoId, novo: true };
 }
 
 /** Gera um link de convite novo (o anterior para de valer). Serve também para trocar a senha. */
@@ -134,7 +165,21 @@ export function gerarNovoLink(alunoId: number): string {
     if (buscarAluno(alunoId).acesso_revogado_em) {
       throw new Error("O acesso deste aluno está revogado. Reative o acesso antes de gerar um link.");
     }
-    return criarConvite(alunoId, new Date());
+    return linkDoConvite(criarConvite(alunoId, new Date(), true));
+  });
+}
+
+/**
+ * Gera mais um link de acesso sem invalidar os que já existem (e-mails e página de obrigado).
+ * Quando o aluno usa qualquer um deles, todos param de valer.
+ */
+export function gerarLinkAdicional(alunoId: number, agora = new Date()): { link: string; caminho: string } {
+  return transacao(() => {
+    if (buscarAluno(alunoId).acesso_revogado_em) {
+      throw new Error("O acesso deste aluno está revogado.");
+    }
+    const token = criarConvite(alunoId, agora, false);
+    return { link: linkDoConvite(token), caminho: caminhoDoConvite(token) };
   });
 }
 
@@ -213,6 +258,11 @@ export function aceitarConvite(token: string, dados: { nome: string; senha: stri
     const db = banco();
     db.prepare("UPDATE convites SET usado_em = ? WHERE token_hash = ?").run(
       agoraIso(),
+      hashToken(token),
+    );
+    // Os outros links do aluno (de e-mails anteriores, por exemplo) param de valer aqui.
+    db.prepare("DELETE FROM convites WHERE aluno_id = ? AND token_hash <> ?").run(
+      convite.alunoId,
       hashToken(token),
     );
     db.prepare("UPDATE alunos SET nome = ?, senha_hash = ? WHERE id = ?").run(

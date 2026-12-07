@@ -96,6 +96,58 @@ CREATE TABLE IF NOT EXISTS conquistas_ganhas (
   ganha_em TEXT NOT NULL,
   PRIMARY KEY (aluno_id, conquista_id)
 );
+-- Pedidos da Cakto (um por pedido; o status é o do último aviso). Guarda só o que o
+-- atendimento usa: nada de CPF, endereço ou dados do cartão.
+CREATE TABLE IF NOT EXISTS pedidos (
+  id TEXT PRIMARY KEY,
+  ref_id TEXT,
+  status TEXT NOT NULL,
+  ultimo_evento TEXT NOT NULL,
+  email TEXT NOT NULL COLLATE NOCASE,
+  nome TEXT,
+  telefone TEXT,
+  produto TEXT,
+  oferta_id TEXT,
+  valor_centavos INTEGER,
+  metodo TEXT,
+  callback TEXT,
+  aluno_id INTEGER REFERENCES alunos(id) ON DELETE SET NULL,
+  criado_em TEXT NOT NULL,
+  pago_em TEXT,
+  atualizado_em TEXT NOT NULL,
+  acesso_liberado_em TEXT,
+  acesso_suspenso_em TEXT,
+  acesso_retirado_em TEXT,
+  email_cakto_falhou_em TEXT
+);
+-- Cada aviso recebido da Cakto e o que foi feito com ele (para conferir no admin).
+CREATE TABLE IF NOT EXISTS eventos_cakto (
+  id INTEGER PRIMARY KEY,
+  recebido_em TEXT NOT NULL,
+  evento TEXT,
+  pedido_id TEXT,
+  resultado TEXT NOT NULL CHECK (resultado IN ('processado','ignorado','recusado','erro')),
+  detalhe TEXT
+);
+-- Fila de e-mails. O link de acesso não fica guardado: ele é gerado na hora do envio.
+CREATE TABLE IF NOT EXISTS emails (
+  id INTEGER PRIMARY KEY,
+  aluno_id INTEGER NOT NULL REFERENCES alunos(id) ON DELETE CASCADE,
+  tipo TEXT NOT NULL CHECK (tipo IN ('acesso','novo-link')),
+  para TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('pendente','enviando','enviado','falhou','sem-provedor','cancelado')),
+  tentativas INTEGER NOT NULL DEFAULT 0,
+  erro TEXT,
+  criado_em TEXT NOT NULL,
+  atualizado_em TEXT NOT NULL,
+  enviado_em TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_pedidos_callback ON pedidos(callback);
+CREATE INDEX IF NOT EXISTS idx_pedidos_aluno ON pedidos(aluno_id);
+CREATE INDEX IF NOT EXISTS idx_pedidos_criado ON pedidos(criado_em);
+CREATE INDEX IF NOT EXISTS idx_eventos_cakto_recebido ON eventos_cakto(recebido_em);
+CREATE INDEX IF NOT EXISTS idx_emails_status ON emails(status);
+CREATE INDEX IF NOT EXISTS idx_emails_aluno ON emails(aluno_id);
 CREATE INDEX IF NOT EXISTS idx_sessoes_aluno ON sessoes(aluno_id);
 CREATE INDEX IF NOT EXISTS idx_convites_aluno ON convites(aluno_id);
 CREATE INDEX IF NOT EXISTS idx_quiz_aluno ON quiz_tentativas(aluno_id, modulo_id);

@@ -34,7 +34,8 @@ export function Oferta() {
               {site.textoBotao}
             </a>
             <p className="mt-4 text-[0.95rem]">
-              Pagamento por {oferta.formasDePagamento}. Os dados de acesso chegam no seu e-mail.
+              Pagamento seguro pela Cakto, por {oferta.formasDePagamento}. No Pix e no cartão, o acesso é liberado
+              na hora e o link também chega no seu e-mail.
             </p>
           </div>
         </div>

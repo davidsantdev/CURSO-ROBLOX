@@ -4,6 +4,7 @@
  * com ".ts", os tipos vêm com `import type` e nada aqui importa next ou react.
  */
 import type { AulaNaTrilha, Modulo } from "./tipos.ts";
+import { GRADE } from "./grade.ts";
 import { m01 } from "./modulos/m01.ts";
 import { m02 } from "./modulos/m02.ts";
 import { m03 } from "./modulos/m03.ts";
@@ -68,7 +69,39 @@ function validarCurso(modulos: Modulo[]): void {
   });
 }
 
+/**
+ * O site de vendas mostra a grade pública (grade.ts), que não importa este arquivo para o
+ * conteúdo pago não ir para o navegador. Por isso os títulos existem nos dois lugares, e aqui
+ * conferimos que batem: ids, títulos, projeto e ordem.
+ */
+function conferirGradePublica(modulos: Modulo[]): void {
+  const mudeOsDois = "Mude src/curso/grade.ts e o arquivo do módulo juntos.";
+  if (GRADE.length !== modulos.length) {
+    throw new Error(`Curso: grade.ts tem ${GRADE.length} módulos, mas o curso tem ${modulos.length}. ${mudeOsDois}`);
+  }
+  modulos.forEach((modulo, i) => {
+    const publico = GRADE[i];
+    if (publico.id !== modulo.id || publico.titulo !== modulo.titulo || publico.projeto !== modulo.projeto) {
+      throw new Error(
+        `Curso: o módulo ${modulo.id} ("${modulo.titulo}") não bate com a grade pública ("${publico.titulo}"). ${mudeOsDois}`,
+      );
+    }
+    if (publico.aulas.length !== modulo.aulas.length) {
+      throw new Error(`Curso: o módulo ${modulo.id} tem outro número de aulas em grade.ts. ${mudeOsDois}`);
+    }
+    modulo.aulas.forEach((aula, j) => {
+      const aulaPublica = publico.aulas[j];
+      if (aulaPublica.id !== aula.id || aulaPublica.titulo !== aula.titulo) {
+        throw new Error(
+          `Curso: a aula ${j + 1} do módulo ${modulo.id} ("${aula.titulo}") não bate com grade.ts ("${aulaPublica.titulo}"). ${mudeOsDois}`,
+        );
+      }
+    });
+  });
+}
+
 validarCurso(curso);
+conferirGradePublica(curso);
 
 /** Todas as aulas, na ordem em que o aluno faz o curso. */
 export const trilha: AulaNaTrilha[] = curso

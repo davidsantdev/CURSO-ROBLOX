@@ -343,9 +343,21 @@ details > summary::-webkit-details-marker {
 }
 
 /* ===== Plataforma ===== */
-/* Área do aluno (/painel). Os componentes ficam em src/components/plataforma. */
+/* Área do aluno (/painel e /admin). Os componentes ficam em src/components/plataforma. */
 
 @theme {
   /* O céu já é claro; este é o tom de fundo de cartão, como os outros "-claro". */
   --color-ceu-claro: #e4eefb;
+}
+
+@layer components {
+  /* Uma fileira de pinos na parte feita da barra de progresso grossa: um tijolo visto de cima. */
+  .pinos-barra {
+    background-image: radial-gradient(
+      circle at center,
+      rgb(21 25 54 / 0.2) 0 2.5px,
+      transparent 3px
+    );
+    background-size: 14px 100%;
+  }
 }

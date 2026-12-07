@@ -16,7 +16,7 @@ Todos os textos, preços e links ficam em um só arquivo: `src/conteudo.ts`.
 Procure a palavra **TROCAR** nesse arquivo. Ela marca o que ainda é provisório:
 
 - nome da marca;
-- link do checkout (por enquanto os botões levam para a seção de oferta);
+- link do checkout da Cakto (`linkCheckout`; enquanto estiver vazio, os botões levam para a seção de oferta). O passo a passo da Cakto, do webhook e do e-mail está em `PLATAFORMA.md`;
 - e-mail de contato, CNPJ, links dos termos de uso e da política de privacidade;
 - preço e parcelamento;
 - os jogos do curso (`projetos`) e a grade de módulos e aulas;

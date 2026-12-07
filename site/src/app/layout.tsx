@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, IBM_Plex_Mono } from "next/font/google";
 import { site } from "@/conteudo";
+import { urlDoSite } from "@/plataforma/acesso";
 import "./globals.css";
 
 // Archivo com o eixo de largura: títulos largos e texto em largura normal.
@@ -20,6 +21,8 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
+  // Endereço público (URL_DO_SITE): deixa absolutos os links da imagem de compartilhamento.
+  metadataBase: new URL(urlDoSite()),
   title: `${site.titulo} | ${site.marca}`,
   description: site.descricao,
   openGraph: {

@@ -3,10 +3,22 @@
  *
  * Tudo o que aparece na página sai deste arquivo: para mudar um texto, mude aqui.
  * Procure por "TROCAR": são dados provisórios que precisam ser preenchidos antes de publicar.
- * A grade do curso (módulos e aulas) é a exceção: ela fica em src/curso.
+ * A grade do curso (módulos e aulas) é a exceção: ela fica em src/curso/grade.ts.
+ *
+ * ATENÇÃO: este arquivo vai para o navegador (componentes Client do site importam dele).
+ * Por isso ele só pode importar a grade pública (@/curso/grade), NUNCA @/curso, que traz
+ * o conteúdo pago das aulas e as respostas dos quizzes.
  */
 
-import { curso } from "@/curso";
+import { GRADE } from "@/curso/grade";
+
+/**
+ * TROCAR: link do checkout da Cakto. Na Cakto, abra o produto, vá em Links (ou Ofertas) e copie
+ * o link do checkout, que tem a forma https://pay.cakto.com.br/XXXXXXX.
+ * Enquanto estiver vazio, os botões de inscrição levam para a seção de oferta da página.
+ * O passo a passo completo (webhook, e-mail, página de obrigado) está em PLATAFORMA.md.
+ */
+const linkCheckout: string = "";
 
 export const site = {
   marca: "Kriazu",
@@ -17,9 +29,9 @@ export const site = {
     "Curso online para criar jogos no Roblox com inteligência artificial: programação em Luau com IA, personagens 3D gerados por IA, publicação e monetização.",
   textoBotao: "Quero me inscrever",
   textoBotaoCurto: "Inscreva-se", // aparece no cabeçalho do celular, onde falta espaço
-  // TROCAR: link do checkout (Mercado Pago, por exemplo).
-  // Enquanto ele não existir, os botões levam para a seção de oferta.
-  linkInscricao: "#oferta",
+  // Os botões passam por /comprar, que marca a compra neste navegador (para a página de
+  // obrigado reconhecer quem pagou) e segue para o checkout da Cakto.
+  linkInscricao: linkCheckout ? "/comprar" : "#oferta",
   emailContato: "contato@seudominio.com.br", // TROCAR
   cnpj: "00.000.000/0000-00", // TROCAR
   linkTermos: "#", // TROCAR
@@ -40,6 +52,7 @@ export const oferta = {
   parcelamento: "ou em até 12x no cartão", // TROCAR
   formasDePagamento: "Pix, cartão ou boleto",
   garantiaDias: 7,
+  linkCheckout,
 };
 
 export const garantiasHero = [
@@ -69,7 +82,7 @@ export type Projeto = {
   chamada: string;
   resumo: string;
   /**
-   * As aulas do módulo deste jogo, tiradas de src/curso.
+   * As aulas do módulo deste jogo, tiradas de src/curso/grade.ts.
    * Também aparecem na apresentação, como "o que você constrói".
    */
   aulas: string[];
@@ -93,11 +106,11 @@ export const roblox = (arquivo: string) => `/imagens/roblox/${arquivo}`;
 // Os títulos das aulas de cada módulo do curso. Cada lista é criada uma vez só e usada
 // tanto em `modulos` quanto no projeto do jogo, porque a apresentação descobre o projeto
 // de um módulo comparando essas listas por referência (src/components/apresentacao/Slides.tsx).
-const titulosDasAulas = curso.map((modulo) => modulo.aulas.map((aula) => aula.titulo));
+const titulosDasAulas = GRADE.map((modulo) => modulo.aulas.map((aula) => aula.titulo));
 
 /** Os títulos das aulas do módulo de um jogo. */
 function aulasDoProjeto(id: Projeto["id"]): string[] {
-  const i = curso.findIndex((modulo) => modulo.projeto === id);
+  const i = GRADE.findIndex((modulo) => modulo.projeto === id);
   if (i === -1) throw new Error(`O curso não tem um módulo para o projeto "${id}".`);
   return titulosDasAulas[i];
 }
@@ -182,9 +195,9 @@ export const listaDeProjetos = new Intl.ListFormat("pt-BR", { type: "conjunction
   projetos.map((p) => p.nomeNaFrase),
 );
 
-// A grade do curso, na ordem. Para mudar o título de um módulo ou de uma aula,
-// mude em src/curso/modulos: o site e a plataforma do aluno leem de lá.
-export const modulos = curso.map((modulo, i) => ({ titulo: modulo.titulo, aulas: titulosDasAulas[i] }));
+// A grade do curso, na ordem. Para mudar o título de um módulo ou de uma aula, mude em
+// src/curso/grade.ts E no arquivo do módulo em src/curso/modulos (o curso confere os dois).
+export const modulos = GRADE.map((modulo, i) => ({ titulo: modulo.titulo, aulas: titulosDasAulas[i] }));
 
 export const resumo = [
   {
@@ -388,12 +401,6 @@ export const paraQuem = {
   ],
 };
 
-export const professor = {
-  nome: "[Nome do professor]", // TROCAR
-  bio: "[Conte em 2 ou 3 frases quem você é, o que já criou no Roblox e por que ensina com IA.]", // TROCAR
-  // TROCAR: coloque a foto em public/ e escreva o caminho, por exemplo "/professor.jpg".
-  foto: null as string | null,
-};
 
 export const itensOferta = [
   `Acesso aos ${modulos.length} módulos do curso`,
@@ -461,7 +468,7 @@ export const duvidas = [
   {
     pergunta: "Como recebo o acesso?",
     resposta:
-      "Assim que o pagamento é confirmado, você recebe por e-mail os dados para entrar na plataforma.",
+      "Na hora, no Pix e no cartão: logo depois do pagamento você cria a sua senha na própria tela de confirmação, e o link de acesso também chega no seu e-mail. No boleto, o acesso sai quando o banco confirma o pagamento (até 2 dias úteis).",
   },
   {
     pergunta: "Como funciona a garantia?",

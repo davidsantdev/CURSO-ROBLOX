@@ -30,7 +30,9 @@ export function Cartao({ titulo, acao, cor = "papel", className = "", children }
               {titulo}
             </h2>
           )}
-          {acao && <div className="ml-auto shrink-0">{acao}</div>}
+          {/* Ao lado do título, o justify-between leva a ação para a direita; se ela não couber e
+              descer de linha, fica à esquerda, embaixo do título, em vez de solta no canto. */}
+          {acao && <div className={titulo ? "shrink-0" : "ml-auto shrink-0"}>{acao}</div>}
         </div>
       )}
       {children}

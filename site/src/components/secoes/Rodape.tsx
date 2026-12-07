@@ -10,6 +10,11 @@ export function Rodape() {
           <nav aria-label="Links do rodapé">
             <ul className="flex flex-wrap gap-x-7 gap-y-3 text-[0.975rem]">
               <li>
+                <a className="link" href="/entrar">
+                  Área do aluno
+                </a>
+              </li>
+              <li>
                 <a className="link" href={site.linkTermos}>
                   Termos de uso
                 </a>

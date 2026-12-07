@@ -99,24 +99,28 @@ export function Calendario({ ano, mes, hoje, diasAtivos, destaques = {} }: Props
                 const recado = destaques[data];
 
                 // Uma classe de cada tipo por estado, para nenhuma brigar com outra.
+                // O dia com destaque ganha casa visível: sem ela, o pino do canto parece ser do vizinho.
                 const borda = ehHoje
                   ? "border-3 border-vermelho"
                   : ativo
                     ? "border-2 border-tinta"
-                    : "border-2 border-transparent";
+                    : recado
+                      ? "border-2 border-tinta/20"
+                      : "border-2 border-transparent";
+                const fundo = ativo ? "bg-verde" : recado ? "bg-amarelo-claro" : "";
                 const texto =
-                  ativo || ehHoje ? "text-tinta" : futuro ? "text-tinta-suave/60" : "text-tinta-suave";
+                  ativo || ehHoje || recado ? "text-tinta" : futuro ? "text-tinta-suave/75" : "text-tinta-suave";
 
                 return (
                   <td key={j} className="p-0">
                     <div
                       title={recado}
-                      className={`relative mx-auto flex aspect-square max-w-11 flex-col items-center justify-center rounded-[9px] text-[0.875rem] leading-none ${borda} ${texto} ${
-                        ativo ? "bg-verde" : ""
-                      } ${ehHoje ? "font-extrabold" : "font-semibold"}`}
+                      className={`relative mx-auto flex aspect-square max-w-11 flex-col items-center justify-center rounded-[9px] text-[0.875rem] leading-none ${borda} ${fundo} ${texto} ${
+                        ehHoje ? "font-extrabold" : "font-semibold"
+                      }`}
                     >
                       <span>{dia}</span>
-                      {ativo && <Icone nome="check" className="mt-0.5 size-3 text-papel [stroke-width:3.5]" />}
+                      {ativo && <Icone nome="check" className="mt-0.5 size-3 text-papel stroke-[3.5]" />}
                       {recado && (
                         <span className="absolute -top-1 -right-1 size-2.5 rounded-full border-2 border-tinta bg-amarelo" />
                       )}
@@ -136,13 +140,13 @@ export function Calendario({ ano, mes, hoje, diasAtivos, destaques = {} }: Props
 
       <ul aria-hidden="true" className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[0.8125rem] text-tinta-suave">
         <li className="flex items-center gap-1.5">
-          <span className="grid size-4 place-items-center rounded-[4px] border-2 border-tinta bg-verde">
-            <Icone nome="check" className="size-2.5 text-papel [stroke-width:4]" />
+          <span className="grid size-4 place-items-center rounded-sm border-2 border-tinta bg-verde">
+            <Icone nome="check" className="size-2.5 text-papel stroke-4" />
           </span>
           Dia de estudo
         </li>
         <li className="flex items-center gap-1.5">
-          <span className="size-4 rounded-[4px] border-3 border-vermelho" />
+          <span className="size-4 rounded-sm border-3 border-vermelho" />
           Hoje
         </li>
         {recados.length > 0 && (

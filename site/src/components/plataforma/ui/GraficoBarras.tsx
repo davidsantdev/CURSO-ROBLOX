@@ -23,6 +23,8 @@ const ESPACO_DO_NUMERO = "1.5rem";
 export function GraficoBarras({ dados, unidade, escuro = false, altura = 176 }: Props) {
   const maximo = Math.max(0, ...dados.map((d) => d.valor));
   const colunas = { gridTemplateColumns: `repeat(${Math.max(1, dados.length)}, minmax(0, 1fr))` };
+  // Com muitas barras (12 semanas, 12 módulos), o vão encolhe para sobrar lugar para os rótulos.
+  const vao = dados.length > 8 ? "gap-1 sm:gap-1.5" : "gap-1.5 sm:gap-2.5";
 
   const corTextoFraco = escuro ? "text-[#b9bfdc]" : "text-tinta-suave";
   const corBorda = escuro ? "border-sombra-estudio" : "border-tinta";
@@ -41,7 +43,7 @@ export function GraficoBarras({ dados, unidade, escuro = false, altura = 176 }: 
               style={{ bottom: `calc((100% - ${ESPACO_DO_NUMERO}) * ${nivel})` }}
             />
           ))}
-          <div className="relative grid h-full gap-1.5 sm:gap-2.5" style={colunas}>
+          <div className={`relative grid h-full ${vao}`} style={colunas}>
             {dados.map((dado, i) => {
               const fracao = maximo > 0 ? Math.max(0, dado.valor) / maximo : 0;
               return (
@@ -54,7 +56,7 @@ export function GraficoBarras({ dados, unidade, escuro = false, altura = 176 }: 
                     {numero.format(dado.valor)}
                   </span>
                   <div
-                    className={`w-full max-w-11 rounded-t-[8px] border-3 border-b-0 ${corBorda} ${
+                    className={`w-full max-w-11 rounded-t-lg border-3 border-b-0 ${corBorda} ${
                       dado.destaque ? "bg-amarelo" : "bg-azul"
                     } ${dado.valor > 0 ? "" : "opacity-40"}`}
                     style={{
@@ -67,13 +69,14 @@ export function GraficoBarras({ dados, unidade, escuro = false, altura = 176 }: 
             })}
           </div>
         </div>
-        <div className={`h-[3px] rounded-full ${escuro ? "bg-sombra-estudio" : "bg-tinta"}`} />
-        <div className="mt-2 grid gap-1.5 sm:gap-2.5" style={colunas}>
+        <div className={`h-0.75 rounded-full ${escuro ? "bg-sombra-estudio" : "bg-tinta"}`} />
+        <div className={`mt-2 grid ${vao}`} style={colunas}>
           {dados.map((dado, i) => (
+            // Rótulo mais largo que a coluna não vira "S…": fica centrado e avança sobre o vão.
             <span key={i} className="flex min-w-0 justify-center">
               <span
-                className={`truncate rounded-full px-1.5 text-[0.75rem] leading-5 font-semibold sm:text-[0.8125rem] ${
-                  dado.destaque ? "bg-amarelo font-bold text-tinta" : corTextoFraco
+                className={`rounded-full text-[0.75rem] leading-5 whitespace-nowrap sm:text-[0.8125rem] ${
+                  dado.destaque ? "bg-amarelo px-1 font-bold text-tinta sm:px-1.5" : `font-semibold ${corTextoFraco}`
                 }`}
               >
                 {dado.rotulo}

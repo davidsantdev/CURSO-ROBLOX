@@ -52,6 +52,14 @@ export function entrarComSenha(
   return { alunoId: aluno.id };
 }
 
+/** Id do aluno com esse e-mail e acesso ativo (com ou sem senha), ou null. */
+export function alunoComAcessoPorEmail(email: string): number | null {
+  const aluno = banco()
+    .prepare("SELECT id FROM alunos WHERE email = ? AND acesso_revogado_em IS NULL")
+    .get(normalizarEmail(email)) as { id: number } | undefined;
+  return aluno?.id ?? null;
+}
+
 /** Troca a senha de quem já está logado. Lança Error com mensagem amigável se não der. */
 export function trocarSenha(alunoId: number, atual: string, nova: string): void {
   const chave = chaveTrocarSenha(alunoId);

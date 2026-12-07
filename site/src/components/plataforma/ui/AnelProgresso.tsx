@@ -90,7 +90,8 @@ export function AnelProgresso({ valor, tamanho = 120, cor = "verde", children, r
       </svg>
       <div className="relative grid place-items-center text-center leading-tight">
         {children ?? (
-          <span className="titulo-display" style={{ fontSize: Math.max(14, Math.round(tamanho * 0.2)) }}>
+          // 17% do lado: "100%" na fonte larga ainda cabe dentro do miolo, com folga.
+          <span className="titulo-display" style={{ fontSize: Math.max(11, Math.round(tamanho * 0.17)) }}>
             {percentual}%
           </span>
         )}

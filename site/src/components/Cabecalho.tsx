@@ -32,10 +32,18 @@ export function Cabecalho() {
           </ul>
         </nav>
 
-        <a href={site.linkInscricao} className="botao botao-pequeno whitespace-nowrap">
-          <span className="sm:hidden">{site.textoBotaoCurto}</span>
-          <span className="hidden sm:inline">{site.textoBotao}</span>
-        </a>
+        <div className="flex items-center gap-5">
+          <Link
+            href="/entrar"
+            className="hidden text-[0.975rem] font-semibold whitespace-nowrap decoration-2 underline-offset-4 hover:underline lg:inline"
+          >
+            Área do aluno
+          </Link>
+          <a href={site.linkInscricao} className="botao botao-pequeno whitespace-nowrap">
+            <span className="sm:hidden">{site.textoBotaoCurto}</span>
+            <span className="hidden sm:inline">{site.textoBotao}</span>
+          </a>
+        </div>
       </div>
     </header>
   );

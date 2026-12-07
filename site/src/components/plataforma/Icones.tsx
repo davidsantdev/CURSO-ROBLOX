@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 /**
  * Ícones da plataforma: traço de 2,25 em currentColor, cantos e pontas arredondados, grade de 24.
- * A cor vem do texto em volta (text-*) e o tamanho do className (padrão size-5).
+ * A cor vem do texto em volta (text-*) e o tamanho de uma classe size-* (sem ela, 20 px).
  */
 export type NomeIcone =
   | "casa"
@@ -164,17 +164,17 @@ const DESENHOS: Record<NomeIcone | NomeIconeExtra, ReactNode> = {
   ),
   martelo: (
     <>
-      <rect x="9.5" y="6.5" width="11" height="5" rx="1.25" transform="rotate(45 15 9)" />
-      <path d="m13.25 10.75-8.5 8.5" />
+      <rect x="8" y="6" width="13" height="7" rx="2" transform="rotate(45 14.5 9.5)" />
+      <path d="m12 12-7.75 7.75" />
     </>
   ),
   foguete: (
     <>
-      <path d="M12 2.75c2.75 1.75 4.25 4.9 4.25 8.75v4.75h-8.5V11.5c0-3.85 1.5-7 4.25-8.75z" />
-      <circle cx="12" cy="9.75" r="1.75" />
-      <path d="M7.75 12.5 5 15v4.25l2.75-1.75" />
-      <path d="M16.25 12.5 19 15v4.25l-2.75-1.75" />
-      <path d="M10 19v1M12 19v2.25M14 19v1" />
+      <path d="M12 2.5c3 2 4.5 5.25 4.5 9.25v5.75h-9v-5.75c0-4 1.5-7.25 4.5-9.25z" />
+      <circle cx="12" cy="10" r="2" />
+      <path d="M7.5 12.75 4.5 15.5v4l3-1.75" />
+      <path d="m16.5 12.75 3 2.75v4l-3-1.75" />
+      <path d="m10.25 20.25 1.75 2 1.75-2" />
     </>
   ),
   cerebro: (
@@ -264,6 +264,10 @@ export function Icone({ nome, className }: { nome: NomeIcone | NomeIconeExtra; c
   return (
     <svg
       viewBox="0 0 24 24"
+      // Tamanho de reserva: uma classe size-* no className passa por cima (CSS vence o atributo).
+      // Sem isso, um className só de cor deixaria o SVG da largura do contêiner.
+      width={20}
+      height={20}
       fill="none"
       stroke="currentColor"
       strokeWidth={2.25}
@@ -271,7 +275,7 @@ export function Icone({ nome, className }: { nome: NomeIcone | NomeIconeExtra; c
       strokeLinejoin="round"
       aria-hidden="true"
       focusable="false"
-      className={`shrink-0 ${className ?? "size-5"}`}
+      className={`shrink-0 ${className ?? ""}`}
     >
       {DESENHOS[nome]}
     </svg>
